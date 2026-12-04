@@ -1,0 +1,7 @@
+import {enableRevision} from './admin/actions.mjs';
+import {flow,apiRequest} from './client.mjs';
+const $=id=>document.getElementById(id), view=$('result'), show=v=>{view.textContent=typeof v==='string'?v:JSON.stringify(v,null,2)}, mode=document.body.dataset.mode;
+async function start(){const cfgResp=await fetch('./config.json',{cache:'no-store',credentials:'omit',redirect:'error'});if(!cfgResp.ok)throw Error('Chưa cấu hình OIDC cho giao diện');const cfg=await cfgResp.json();if(cfg.redirect!==location.origin+location.pathname||cfg.mode!==mode)throw Error('Sai callback hoặc client cho giao diện');const login=flow(cfg,sessionStorage);let access='';const args=new URLSearchParams(location.search);if(args.size){history.replaceState(null,'',location.pathname);access=await login.finish(args);show('Đã nhận access token. Chọn project để kiểm tra quyền.')}else show('Đăng nhập để tiếp tục.');
+ const action=(id,fn)=>{const btn=$(id);if(btn)btn.onclick=async()=>{btn.disabled=true;try{await fn()}catch(e){show(e.message)}finally{btn.disabled=false}}};action('login',async()=>location.assign(await login.begin()));action('logout',()=>{access='';location.replace(location.pathname)});
+ action('enable',async()=>{await enableRevision((path,options)=>apiRequest(path,access,options),$('project').value.trim(),$('code').value.trim());show('Đã cấp revision cho project.')});
+}start().catch(e=>{show(e.message);const btn=$('login');btn.textContent='Quay lại đăng nhập';btn.onclick=()=>location.replace(location.pathname)});

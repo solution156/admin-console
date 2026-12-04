@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {enableRevision} from '../web/admin/actions.mjs';
+const p='10000000-0000-4000-8000-000000000004';
+test('grant uses only the explicit project and validated offering',async()=>{let calls=0;const send=async(path,opts)=>{calls++;assert.equal(path,`/v1/projects/${p}/offerings/postgresql-dev@1`);assert.equal(opts.method,'PUT');return null};await enableRevision(send,p,'postgresql-dev@1');await assert.rejects(enableRevision(send,p,'../other'));await assert.rejects(enableRevision(send,'../other','postgresql-dev@1'));assert.equal(calls,1)});
