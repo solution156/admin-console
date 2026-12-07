@@ -1,0 +1,6 @@
+{
+  "name": "dbaas-admin-workspace",
+  "private": true,
+  "packageManager": "pnpm@11.1.2",
+  "scripts": {"build": "pnpm --filter @dbaas/admin build"}
+}

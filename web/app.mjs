@@ -1,7 +1,16 @@
-import {enableRevision} from './admin/actions.mjs';
+import {adminApi} from './admin/commercial-api.mjs';
+import {mountAdmin} from './admin/review-ui.mjs';
 import {flow,apiRequest} from './client.mjs';
-const $=id=>document.getElementById(id), view=$('result'), show=v=>{view.textContent=typeof v==='string'?v:JSON.stringify(v,null,2)}, mode=document.body.dataset.mode;
-async function start(){const cfgResp=await fetch('./config.json',{cache:'no-store',credentials:'omit',redirect:'error'});if(!cfgResp.ok)throw Error('Chưa cấu hình OIDC cho giao diện');const cfg=await cfgResp.json();if(cfg.redirect!==location.origin+location.pathname||cfg.mode!==mode)throw Error('Sai callback hoặc client cho giao diện');const login=flow(cfg,sessionStorage);let access='';const args=new URLSearchParams(location.search);if(args.size){history.replaceState(null,'',location.pathname);access=await login.finish(args);show('Đã nhận access token. Chọn project để kiểm tra quyền.')}else show('Đăng nhập để tiếp tục.');
- const action=(id,fn)=>{const btn=$(id);if(btn)btn.onclick=async()=>{btn.disabled=true;try{await fn()}catch(e){show(e.message)}finally{btn.disabled=false}}};action('login',async()=>location.assign(await login.begin()));action('logout',()=>{access='';location.replace(location.pathname)});
- action('enable',async()=>{await enableRevision((path,options)=>apiRequest(path,access,options),$('project').value.trim(),$('code').value.trim());show('Đã cấp revision cho project.')});
-}start().catch(e=>{show(e.message);const btn=$('login');btn.textContent='Quay lại đăng nhập';btn.onclick=()=>location.replace(location.pathname)});
+const $=id=>document.getElementById(id),show=value=>{$('result').textContent=typeof value==='string'?value:JSON.stringify(value,null,2)};
+async function start(){
+ const response=await fetch('./config.json',{cache:'no-store',credentials:'omit',redirect:'error'});
+ if(!response.ok)throw Error('missing config');
+ const cfg=await response.json();if(cfg.mode!=='admin'||cfg.redirect!==location.origin+location.pathname)throw Error('invalid config');
+ const login=flow(cfg,sessionStorage);let access='';const args=new URLSearchParams(location.search);
+ if(args.size){history.replaceState(null,'',location.pathname);access=await login.finish(args)}
+ $('login').onclick=async()=>{try{location.assign(await login.begin())}catch{show('Không bắt đầu được đăng nhập.')}};
+ $('logout').onclick=()=>{access='';location.replace(location.pathname)};
+ if(!access){show('Đăng nhập để tiếp tục.');return}
+ await mountAdmin(document,adminApi((path,options)=>apiRequest(path,access,options)));
+}
+start().catch(()=>{show('Không khởi tạo được giao diện.');$('login').onclick=()=>location.replace(location.pathname)});

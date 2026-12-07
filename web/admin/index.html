@@ -1,1 +1,22 @@
-<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><link rel="stylesheet" href="../site.css"><title>DBaaS — Quản trị offering</title><body data-mode="admin"><main><h1>Quản trị offering</h1><button id="login">Đăng nhập</button> <button id="logout">Kết thúc phiên giao diện</button><section><label>Project UUID <input id="project" autocomplete="off"></label></section><section><label>Revision đã publish <input id="code" placeholder="postgresql-dev@1"></label><button id="enable">Cấp cho project</button></section><section><h2>Kết quả</h2><pre id="result" role="status"></pre></section></main><script type="module" src="../app.mjs"></script></body></html>
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><link rel="stylesheet" href="../site.css"><title>DBaaS — Quản trị gói</title>
+<body data-mode="admin"><main>
+<h1>Quản trị gói và đăng ký</h1>
+<button id="login">Đăng nhập</button> <button id="logout">Kết thúc phiên giao diện</button>
+<section><h2>Phiên bản gói</h2>
+<button id="refresh-packages" disabled>Tải danh sách gói</button>
+<button id="read-package" disabled>Đọc phiên bản theo mã</button>
+<label>Mã gói <input id="code" placeholder="basic@1" autocomplete="off"></label>
+<label>Profile đã có <input id="profile" placeholder="postgresql-dev@1" autocomplete="off"></label>
+<label>Digest profile <input id="digest" autocomplete="off"></label>
+<label>Điều khoản <textarea id="terms"></textarea></label>
+<label>Số database tối đa <input id="limit" type="number" min="1" max="2147483647"></label>
+<button id="publish" disabled>Công bố phiên bản</button>
+</section>
+<section><h2>Đăng ký trong phạm vi được duyệt</h2>
+<label>Project <select id="project"><option value="">Đăng nhập để chọn project</option></select></label>
+<label>Đăng ký <select id="registration"><option value="">Chọn đăng ký</option></select></label>
+<button id="approve" disabled>Xác nhận</button> <button id="reject" disabled>Từ chối</button>
+</section>
+<section><h2>Kết quả</h2><pre id="result" role="status"></pre></section>
+</main><script type="module" src="../app.mjs"></script></body></html>
